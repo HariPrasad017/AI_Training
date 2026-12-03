@@ -1,13 +1,18 @@
 
 import gradio as gr
+import spaces
+import torch
 from transformers import pipeline
 
-# Load the sentiment analysis model
+# Load model
 classifier = pipeline(
     "sentiment-analysis",
-    model="distilbert/distilbert-base-uncased-finetuned-sst-2-english"
+    model="distilbert/distilbert-base-uncased-finetuned-sst-2-english",
+    device=-1
 )
 
+# GPU-enabled sentiment analysis
+@spaces.GPU
 def analyze_sentiment(text):
 
     if not text or not text.strip():
@@ -26,11 +31,11 @@ def analyze_sentiment(text):
     return output, confidence
 
 
-with gr.Blocks(theme=gr.themes.Soft()) as demo:
+with gr.Blocks() as demo:
 
     gr.Markdown("""
     # 💬 AI Sentiment Analysis
-    ### Understand the emotions behind your text.
+    ### Understand the emotions behind your text using DistilBERT.
     """)
 
     input_text = gr.Textbox(
@@ -45,19 +50,19 @@ with gr.Blocks(theme=gr.themes.Soft()) as demo:
     confidence = gr.Number(label="Confidence (%)")
 
     button.click(
-        analyze_sentiment,
+        fn=analyze_sentiment,
         inputs=input_text,
         outputs=[result, confidence]
     )
 
     gr.Examples(
         examples=[
-            ["I love this product!"],
-            ["This is the worst experience ever."],
-            ["The service was excellent."],
+            ["I really love this application!"],
+            ["This is the worst product ever."],
+            ["The experience was amazing!"],
             ["I am very disappointed."]
         ],
         inputs=input_text
     )
 
-demo.launch()
+demo.launch(theme=gr.themes.Soft())
