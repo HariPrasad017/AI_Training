@@ -1,19 +1,715 @@
-<!doctype html>
-<html>
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<title>My static Space</title>
-		<link rel="stylesheet" href="style.css" />
-	</head>
-	<body>
-		<div class="card">
-			<h1>Welcome to your static Space!</h1>
-			<p>You can modify this app directly by editing <i>index.html</i> in the Files and versions tab.</p>
-			<p>
-				Also don't forget to check the
-				<a href="https://huggingface.co/docs/hub/spaces" target="_blank">Spaces documentation</a>.
-			</p>
-		</div>
-	</body>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart Content Summarizer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+header {
+    background: linear-gradient(120deg, #312e81, #2563eb);
+    color: white;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #dbeafe;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+}
+
+h2 {
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+textarea {
+    width: 100%;
+    height: 220px;
+    padding: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    resize: vertical;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #2563eb;
+}
+
+.file-area {
+    margin-top: 16px;
+    padding: 18px;
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    text-align: center;
+    background: #f8fafc;
+}
+
+input[type="file"] {
+    margin-top: 12px;
+    max-width: 100%;
+}
+
+.settings {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+select {
+    padding: 11px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: white;
+    font-size: 14px;
+}
+
+button {
+    padding: 11px 19px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+button:hover {
+    opacity: 0.85;
+    transform: translateY(-1px);
+}
+
+.primary {
+    background: #2563eb;
+    color: white;
+}
+
+.secondary {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.success {
+    background: #16a34a;
+    color: white;
+}
+
+.danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.stats {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.stat {
+    background: #eff6ff;
+    padding: 12px 17px;
+    border-radius: 8px;
+    flex: 1;
+    min-width: 130px;
+}
+
+.stat span {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.stat strong {
+    font-size: 20px;
+    color: #1d4ed8;
+}
+
+.result {
+    background: #f8fafc;
+    border: 1px solid #dbeafe;
+    padding: 20px;
+    border-radius: 10px;
+    min-height: 120px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 17px;
+}
+
+#status {
+    margin-top: 13px;
+    font-size: 13px;
+    color: #2563eb;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    header h1 {
+        font-size: 23px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .settings {
+        align-items: stretch;
+    }
+
+    .settings select,
+    .settings button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Smart Content Summarizer</h1>
+    <p>Transform lengthy content into clear and meaningful summaries.</p>
+</header>
+
+<div class="container">
+
+    <!-- TEXT INPUT SECTION -->
+    <section class="card">
+
+        <h2>📝 Enter Your Content</h2>
+
+        <textarea
+            id="sourceText"
+            placeholder="Paste your article, notes, or any lengthy content here..."
+            oninput="updateStats()">
+        </textarea>
+
+        <!-- FILE UPLOAD -->
+        <div class="file-area">
+
+            <strong>📂 Upload a Text File</strong>
+
+            <p style="font-size:13px; margin-top:6px;">
+                Select a .txt file from your device
+            </p>
+
+            <input
+                type="file"
+                id="fileInput"
+                accept=".txt,text/plain"
+                onchange="readFile(event)">
+
+            <p id="fileName" style="margin-top:8px;font-size:12px;"></p>
+
+        </div>
+
+        <div class="stats">
+
+            <div class="stat">
+                <span>Original Words</span>
+                <strong id="originalCount">0</strong>
+            </div>
+
+            <div class="stat">
+                <span>Original Characters</span>
+                <strong id="characterCount">0</strong>
+            </div>
+
+        </div>
+
+        <!-- SUMMARY SETTINGS -->
+        <div class="settings">
+
+            <label for="summaryLength">
+                Summary Length:
+            </label>
+
+            <select id="summaryLength">
+                <option value="short">Short</option>
+                <option value="medium" selected>Medium</option>
+                <option value="long">Detailed</option>
+            </select>
+
+            <button class="primary" onclick="generateSummary()">
+                ✨ Generate Summary
+            </button>
+
+            <button class="secondary" onclick="clearAll()">
+                Clear All
+            </button>
+
+        </div>
+
+        <p id="status"></p>
+
+    </section>
+
+    <!-- SUMMARY OUTPUT -->
+    <section class="card">
+
+        <h2>📄 Generated Summary</h2>
+
+        <div class="result" id="summaryOutput">
+            Your summarized content will appear here...
+        </div>
+
+        <div class="stats">
+
+            <div class="stat">
+                <span>Summary Words</span>
+                <strong id="summaryCount">0</strong>
+            </div>
+
+            <div class="stat">
+                <span>Compression</span>
+                <strong id="compression">0%</strong>
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <button class="success" onclick="copySummary()">
+                📋 Copy Summary
+            </button>
+
+            <button class="primary" onclick="downloadSummary()">
+                ⬇ Download Summary
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
+
+<footer>
+    Smart Content Summarizer | Browser-Based Text Processing
+</footer>
+
+<script>
+
+// STEP 1: Access application elements
+
+const sourceText = document.getElementById("sourceText");
+const summaryOutput = document.getElementById("summaryOutput");
+const statusMessage = document.getElementById("status");
+
+
+// STEP 2: Count words and characters
+
+function countWords(text) {
+    return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
+
+function updateStats() {
+
+    const text = sourceText.value;
+
+    document.getElementById("originalCount").textContent =
+        countWords(text);
+
+    document.getElementById("characterCount").textContent =
+        text.length;
+}
+
+
+// STEP 3: Read uploaded text file
+
+function readFile(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith(".txt")) {
+        statusMessage.textContent = "Please upload a .txt file.";
+        event.target.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        sourceText.value = e.target.result;
+
+        updateStats();
+
+        document.getElementById("fileName").textContent =
+            "Loaded: " + file.name;
+
+        statusMessage.textContent =
+            "File uploaded successfully!";
+
+    };
+
+    reader.onerror = function() {
+        statusMessage.textContent = "Unable to read this file.";
+    };
+
+    reader.readAsText(file);
+}
+
+
+// STEP 4: Prepare text for analysis
+
+function cleanText(text) {
+
+    return text
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+
+// STEP 5: Split content into sentences
+
+function splitSentences(text) {
+
+    return text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)
+        ?.map(sentence => sentence.trim())
+        .filter(sentence => sentence.length > 0) || [];
+}
+
+
+// STEP 6: Define common stop words
+
+const stopWords = new Set([
+    "the", "is", "are", "was", "were", "a", "an",
+    "and", "or", "but", "to", "of", "in", "on",
+    "for", "with", "as", "at", "by", "from",
+    "it", "this", "that", "these", "those",
+    "be", "been", "being", "have", "has", "had",
+    "do", "does", "did", "will", "would", "can",
+    "could", "should", "may", "might", "must",
+    "not", "no", "so", "if", "then", "than",
+    "their", "there", "they", "them", "he", "she",
+    "his", "her", "we", "you", "your", "i",
+    "our", "its", "who", "which", "what",
+    "when", "where", "how", "all", "also"
+]);
+
+
+// STEP 7: Calculate word frequency
+
+function calculateFrequency(sentences) {
+
+    const frequency = {};
+
+    sentences.forEach(sentence => {
+
+        const words = sentence.toLowerCase()
+            .match(/[a-z0-9]+/g) || [];
+
+        words.forEach(word => {
+
+            if (!stopWords.has(word) && word.length > 2) {
+
+                frequency[word] =
+                    (frequency[word] || 0) + 1;
+
+            }
+
+        });
+
+    });
+
+    return frequency;
+}
+
+
+// STEP 8: Score each sentence
+
+function scoreSentences(sentences, frequency) {
+
+    return sentences.map((sentence, index) => {
+
+        const words = sentence.toLowerCase()
+            .match(/[a-z0-9]+/g) || [];
+
+        let score = 0;
+        let usefulWords = 0;
+
+        words.forEach(word => {
+
+            if (frequency[word]) {
+                score += frequency[word];
+                usefulWords++;
+            }
+
+        });
+
+        // Normalize score by sentence length
+        score = usefulWords > 0
+            ? score / Math.sqrt(words.length)
+            : 0;
+
+        // Slight preference for earlier sentences
+        if (index === 0) {
+            score *= 1.15;
+        }
+
+        return {
+            sentence: sentence,
+            index: index,
+            score: score
+        };
+
+    });
+
+}
+
+
+// STEP 9: Generate extractive summary
+
+function generateSummary() {
+
+    const original = cleanText(sourceText.value);
+
+    if (!original) {
+
+        statusMessage.textContent =
+            "Please enter or upload some content.";
+
+        return;
+    }
+
+    const sentences = splitSentences(original);
+
+    if (sentences.length === 0) {
+
+        statusMessage.textContent =
+            "Not enough text to summarize.";
+
+        return;
+    }
+
+    if (sentences.length === 1) {
+
+        displaySummary(sentences[0], original);
+        return;
+    }
+
+    statusMessage.textContent =
+        "Analyzing content and generating summary...";
+
+    const frequency = calculateFrequency(sentences);
+
+    const scored = scoreSentences(sentences, frequency);
+
+    const lengthOption =
+        document.getElementById("summaryLength").value;
+
+    let percentage;
+
+    if (lengthOption === "short") {
+        percentage = 0.20;
+    }
+    else if (lengthOption === "medium") {
+        percentage = 0.35;
+    }
+    else {
+        percentage = 0.50;
+    }
+
+    // Select the number of sentences
+    const sentenceCount = Math.max(
+        1,
+        Math.min(
+            sentences.length,
+            Math.ceil(sentences.length * percentage)
+        )
+    );
+
+    // Rank sentences by their scores
+    const selected = [...scored]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, sentenceCount);
+
+    // Restore original sentence order
+    selected.sort((a, b) => a.index - b.index);
+
+    const summary = selected
+        .map(item => item.sentence)
+        .join(" ");
+
+    displaySummary(summary, original);
+
+}
+
+
+// STEP 10: Display summary and statistics
+
+function displaySummary(summary, original) {
+
+    summaryOutput.textContent = summary;
+
+    const originalWords = countWords(original);
+    const summaryWords = countWords(summary);
+
+    document.getElementById("summaryCount").textContent =
+        summaryWords;
+
+    const compression = originalWords > 0
+        ? ((1 - summaryWords / originalWords) * 100)
+        : 0;
+
+    document.getElementById("compression").textContent =
+        Math.max(0, compression).toFixed(1) + "%";
+
+    statusMessage.textContent =
+        "Summary generated successfully!";
+
+}
+
+
+// STEP 11: Copy summary
+
+async function copySummary() {
+
+    const summary = summaryOutput.textContent;
+
+    if (!summary || summary ===
+        "Your summarized content will appear here...") {
+
+        statusMessage.textContent =
+            "Generate a summary first.";
+
+        return;
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(summary);
+
+        statusMessage.textContent =
+            "Summary copied successfully!";
+
+    }
+    catch(error) {
+
+        statusMessage.textContent =
+            "Clipboard access is unavailable in this browser.";
+
+    }
+
+}
+
+
+// STEP 12: Download summary
+
+function downloadSummary() {
+
+    const summary = summaryOutput.textContent;
+
+    if (!summary || summary ===
+        "Your summarized content will appear here...") {
+
+        statusMessage.textContent =
+            "Generate a summary before downloading.";
+
+        return;
+    }
+
+    const blob = new Blob(
+        [summary],
+        { type: "text/plain" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "content_summary.txt";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+    statusMessage.textContent =
+        "Summary downloaded successfully!";
+
+}
+
+
+// STEP 13: Reset application
+
+function clearAll() {
+
+    sourceText.value = "";
+
+    summaryOutput.textContent =
+        "Your summarized content will appear here...";
+
+    document.getElementById("fileInput").value = "";
+
+    document.getElementById("fileName").textContent = "";
+
+    document.getElementById("originalCount").textContent = "0";
+
+    document.getElementById("characterCount").textContent = "0";
+
+    document.getElementById("summaryCount").textContent = "0";
+
+    document.getElementById("compression").textContent = "0%";
+
+    statusMessage.textContent = "Workspace cleared.";
+
+}
+
+</script>
+
+</body>
 </html>
