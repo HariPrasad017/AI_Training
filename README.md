@@ -1,13 +1,18 @@
+
 ---
-title: Sentiment
-emoji: 😻
-colorFrom: purple
+title: Sentiment Analysis
+emoji: 💬
+colorFrom: blue
 colorTo: purple
 sdk: gradio
-sdk_version: 6.33.0
-python_version: '3.12'
+sdk_version: 5.49.1
 app_file: app.py
 pinned: false
 ---
 
-Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
+# Sentiment Analysis
+
+An AI-powered sentiment analysis application
+using DistilBERT and Hugging Face Transformers.
+
+Enter text to classify it as Positive or Negative.
