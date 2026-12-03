@@ -1,13 +1,11 @@
+
 ---
-title: Sentiment Analysis College Feedback
-emoji: 📉
-colorFrom: purple
-colorTo: purple
+title: College Feedback Sentiment Analysis
+emoji: 🎓
+colorFrom: blue
+colorTo: green
 sdk: gradio
-sdk_version: 6.33.0
-python_version: '3.12'
+sdk_version: 5.49.1
 app_file: app.py
 pinned: false
 ---
-
-Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
