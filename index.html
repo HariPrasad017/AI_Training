@@ -5,9 +5,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Smart Content Summarizer</title>
+<title>Marvel | Smart Content Summarizer</title>
+
+<!-- Document reading libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+    --red: #e62429;
+    --red-dark: #a80f18;
+    --blue: #1686ff;
+    --bg: #080b12;
+    --panel: #111722;
+    --panel2: #171f2d;
+    --border: #283345;
+    --text: #f4f6fb;
+    --muted: #94a3b8;
+    --green: #20c997;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -15,201 +34,421 @@
 }
 
 body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #f1f5f9;
-    color: #1e293b;
+    font-family: 'Inter', sans-serif;
+    background:
+        radial-gradient(ellipse at 10% 0%, rgba(230,36,41,.15), transparent 35%),
+        radial-gradient(ellipse at 90% 15%, rgba(22,134,255,.12), transparent 35%),
+        var(--bg);
+    color: var(--text);
     min-height: 100vh;
 }
 
+button, textarea, select {
+    font-family: inherit;
+}
+
 header {
-    background: linear-gradient(120deg, #312e81, #2563eb);
+    padding: 22px 6%;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(8,11,18,.9);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(15px);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: -1px;
+}
+
+.brand-mark {
+    background: var(--red);
     color: white;
-    padding: 30px 20px;
+    padding: 7px 10px;
+    border-radius: 5px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    box-shadow: 0 0 18px rgba(230,36,41,.35);
+}
+
+.brand span:last-child {
+    color: #dce5f4;
+}
+
+.status {
+    border: 1px solid #235b49;
+    background: rgba(32,201,151,.08);
+    color: var(--green);
+    border-radius: 30px;
+    padding: 8px 13px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.hero {
     text-align: center;
+    padding: 65px 20px 38px;
+    max-width: 850px;
+    margin: auto;
 }
 
-header h1 {
-    font-size: 30px;
-    margin-bottom: 10px;
+.eyebrow {
+    color: #ff646b;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
 }
 
-header p {
-    color: #dbeafe;
+.hero h1 {
+    font-size: clamp(32px, 6vw, 60px);
+    font-weight: 900;
+    letter-spacing: -3px;
+    line-height: 1.12;
+}
+
+.hero h1 span {
+    background: linear-gradient(90deg, #ff4148, #ff8a52);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 600px;
+    margin: 18px auto;
     font-size: 14px;
 }
 
+.features {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.feature {
+    padding: 9px 14px;
+    background: #151d2a;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    color: #cbd5e1;
+    font-size: 11px;
+}
+
 .container {
-    max-width: 1050px;
-    margin: 30px auto;
-    padding: 0 18px;
+    max-width: 1120px;
+    margin: auto;
+    padding: 20px 20px 65px;
 }
 
-.card {
-    background: white;
-    border-radius: 14px;
-    padding: 24px;
+.panel {
+    background: linear-gradient(145deg, #141c29, #0e141e);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
     margin-bottom: 22px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    box-shadow: 0 15px 40px rgba(0,0,0,.2);
 }
 
-h2 {
-    font-size: 19px;
-    margin-bottom: 15px;
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 12px;
+}
+
+.section-title h2 {
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.section-title small {
+    color: var(--muted);
+    font-size: 11px;
 }
 
 textarea {
     width: 100%;
-    height: 220px;
-    padding: 15px;
-    border: 1px solid #cbd5e1;
-    border-radius: 9px;
+    min-height: 215px;
     resize: vertical;
-    font-size: 15px;
-    font-family: inherit;
+    padding: 18px;
+    border: 1px solid #35445a;
+    background: #090f19;
+    color: white;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.8;
     outline: none;
 }
 
 textarea:focus {
-    border-color: #2563eb;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(22,134,255,.12);
 }
 
-.file-area {
-    margin-top: 16px;
-    padding: 18px;
-    border: 2px dashed #94a3b8;
-    border-radius: 10px;
+textarea::placeholder {
+    color: #718096;
+}
+
+.upload {
+    margin-top: 19px;
+    padding: 30px 15px;
+    border: 2px dashed #394b63;
+    background: rgba(22,134,255,.035);
     text-align: center;
-    background: #f8fafc;
+    border-radius: 13px;
+    transition: .25s;
+    cursor: pointer;
 }
 
-input[type="file"] {
+.upload:hover, .upload.drag {
+    border-color: var(--blue);
+    background: rgba(22,134,255,.1);
+}
+
+.upload-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.upload h3 {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.upload p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.upload strong {
+    color: #65aaff;
+}
+
+#fileInput {
+    display: none;
+}
+
+.file-info {
+    color: var(--green);
+    font-size: 12px;
     margin-top: 12px;
-    max-width: 100%;
 }
 
 .settings {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 15px;
     flex-wrap: wrap;
-    margin-top: 20px;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.setting-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+label {
+    color: #bdc9da;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 select {
-    padding: 11px;
+    background: #0b121e;
+    border: 1px solid #394b63;
     border-radius: 8px;
-    border: 1px solid #cbd5e1;
-    background: white;
-    font-size: 14px;
+    color: white;
+    padding: 11px 14px;
+    outline: none;
 }
 
-button {
-    padding: 11px 19px;
+.btn {
+    padding: 12px 19px;
     border: none;
     border-radius: 8px;
+    font-weight: 700;
+    font-size: 12px;
     cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
-    transition: 0.2s;
+    transition: .2s;
 }
 
-button:hover {
-    opacity: 0.85;
-    transform: translateY(-1px);
+.btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+}
+
+.btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .primary {
-    background: #2563eb;
+    background: linear-gradient(100deg, #e62429, #a80f18);
+    color: white;
+    box-shadow: 0 5px 20px rgba(230,36,41,.2);
+}
+
+.blue {
+    background: linear-gradient(100deg, #1676e9, #1551b7);
     color: white;
 }
 
-.secondary {
-    background: #e2e8f0;
-    color: #1e293b;
-}
-
-.success {
-    background: #16a34a;
+.dark-btn {
+    background: #253146;
     color: white;
-}
-
-.danger {
-    background: #fee2e2;
-    color: #991b1b;
+    border: 1px solid #3b4b62;
 }
 
 .stats {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+    margin-bottom: 22px;
 }
 
 .stat {
-    background: #eff6ff;
-    padding: 12px 17px;
-    border-radius: 8px;
-    flex: 1;
-    min-width: 130px;
+    padding: 18px;
+    background: #0b121e;
+    border: 1px solid var(--border);
+    border-radius: 11px;
 }
 
-.stat span {
+.stat small {
     display: block;
-    font-size: 12px;
-    color: #64748b;
+    color: var(--muted);
+    font-size: 10px;
+    margin-bottom: 9px;
 }
 
 .stat strong {
-    font-size: 20px;
-    color: #1d4ed8;
+    font-size: 23px;
+    color: white;
 }
 
-.result {
-    background: #f8fafc;
-    border: 1px solid #dbeafe;
-    padding: 20px;
-    border-radius: 10px;
-    min-height: 120px;
-    line-height: 1.8;
+.stat:nth-child(2) strong {
+    color: #58a6ff;
+}
+
+.stat:nth-child(3) strong {
+    color: #20c997;
+}
+
+.output {
+    min-height: 180px;
+    background: #090f19;
+    border: 1px solid #35445a;
+    border-radius: 12px;
+    padding: 22px;
+    color: #dbe6f5;
+    font-size: 14px;
+    line-height: 1.9;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
-.actions {
+.output.empty {
+    color: #64748b;
+}
+
+.output-actions {
     display: flex;
-    gap: 10px;
+    gap: 11px;
     flex-wrap: wrap;
-    margin-top: 17px;
+    margin-top: 18px;
 }
 
-#status {
-    margin-top: 13px;
-    font-size: 13px;
-    color: #2563eb;
+.message {
+    font-size: 12px;
+    color: #65aaff;
+    margin-top: 17px;
+    min-height: 18px;
+}
+
+.loader {
+    display: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #ffffff50;
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
 }
 
 footer {
     text-align: center;
-    padding: 25px;
+    padding: 30px 15px;
     color: #64748b;
-    font-size: 13px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
 }
 
-@media(max-width:600px) {
-    header h1 {
-        font-size: 23px;
+footer span {
+    color: var(--red);
+    font-weight: 800;
+}
+
+@media(max-width:650px) {
+    header {
+        padding: 16px;
     }
 
-    .card {
+    .brand {
+        font-size: 15px;
+    }
+
+    .hero {
+        padding-top: 45px;
+    }
+
+    .hero h1 {
+        letter-spacing: -1.5px;
+    }
+
+    .panel {
         padding: 17px;
     }
 
-    .settings {
-        align-items: stretch;
+    .stats {
+        grid-template-columns: 1fr;
     }
 
-    .settings select,
-    .settings button {
+    .settings, .setting-group {
         width: 100%;
+    }
+
+    .setting-group select {
+        flex: 1;
+    }
+
+    .settings .btn {
+        width: 100%;
+    }
+
+    .section-title {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }
 </style>
@@ -218,214 +457,402 @@ footer {
 <body>
 
 <header>
-    <h1>Smart Content Summarizer</h1>
-    <p>Transform lengthy content into clear and meaningful summaries.</p>
+    <div class="brand">
+        <span class="brand-mark">HERO</span>
+        <span>CONTENT LAB</span>
+    </div>
+
+    <div class="status">● SYSTEM ONLINE</div>
 </header>
 
-<div class="container">
+<section class="hero">
 
-    <!-- TEXT INPUT SECTION -->
-    <section class="card">
+    <div class="eyebrow">INTELLIGENCE • SIMPLIFIED</div>
 
-        <h2>📝 Enter Your Content</h2>
+    <h1>
+        Your Content.<br>
+        <span>Our Intelligence.</span>
+    </h1>
+
+    <p>
+        Transform lengthy documents, articles and notes
+        into concise, meaningful summaries with a smart
+        extractive summarization engine.
+    </p>
+
+    <div class="features">
+        <span class="feature">✦ Smart Summarization</span>
+        <span class="feature">▤ PDF & DOCX Support</span>
+        <span class="feature">⚡ Instant Processing</span>
+    </div>
+
+</section>
+
+
+<main class="container">
+
+    <!-- INPUT SECTION -->
+
+    <section class="panel">
+
+        <div class="section-title">
+            <h2>01 / CONTENT INPUT</h2>
+            <small>Enter text or upload a document</small>
+        </div>
 
         <textarea
             id="sourceText"
-            placeholder="Paste your article, notes, or any lengthy content here..."
+            placeholder="Paste your content here... Your summarization journey starts here."
             oninput="updateStats()">
         </textarea>
 
-        <!-- FILE UPLOAD -->
-        <div class="file-area">
+        <div class="upload" id="dropArea">
 
-            <strong>📂 Upload a Text File</strong>
+            <div class="upload-icon">📂</div>
 
-            <p style="font-size:13px; margin-top:6px;">
-                Select a .txt file from your device
+            <h3>Drop your document here</h3>
+
+            <p>
+                or <strong>Browse Files</strong> from your device
+            </p>
+
+            <p>
+                Supported formats: TXT · PDF · DOCX
             </p>
 
             <input
                 type="file"
                 id="fileInput"
-                accept=".txt,text/plain"
-                onchange="readFile(event)">
+                accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
 
-            <p id="fileName" style="margin-top:8px;font-size:12px;"></p>
+            <div class="file-info" id="fileInfo"></div>
 
+        </div>
+
+        <div class="settings">
+
+            <div class="setting-group">
+                <label for="summaryLength">SUMMARY DEPTH</label>
+
+                <select id="summaryLength">
+                    <option value="short">Quick Brief</option>
+                    <option value="medium" selected>Balanced</option>
+                    <option value="long">Detailed</option>
+                </select>
+            </div>
+
+            <button class="btn primary" id="generateBtn" onclick="generateSummary()">
+                ✦ Generate Summary
+                <span class="loader" id="loader"></span>
+            </button>
+
+            <button class="btn dark-btn" onclick="clearAll()">
+                ↻ Reset
+            </button>
+
+        </div>
+
+        <div class="message" id="inputMessage"></div>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <section class="panel">
+
+        <div class="section-title">
+            <h2>02 / CONTENT ANALYTICS</h2>
+            <small>Live document statistics</small>
         </div>
 
         <div class="stats">
 
             <div class="stat">
-                <span>Original Words</span>
+                <small>ORIGINAL WORDS</small>
                 <strong id="originalCount">0</strong>
             </div>
 
             <div class="stat">
-                <span>Original Characters</span>
-                <strong id="characterCount">0</strong>
-            </div>
-
-        </div>
-
-        <!-- SUMMARY SETTINGS -->
-        <div class="settings">
-
-            <label for="summaryLength">
-                Summary Length:
-            </label>
-
-            <select id="summaryLength">
-                <option value="short">Short</option>
-                <option value="medium" selected>Medium</option>
-                <option value="long">Detailed</option>
-            </select>
-
-            <button class="primary" onclick="generateSummary()">
-                ✨ Generate Summary
-            </button>
-
-            <button class="secondary" onclick="clearAll()">
-                Clear All
-            </button>
-
-        </div>
-
-        <p id="status"></p>
-
-    </section>
-
-    <!-- SUMMARY OUTPUT -->
-    <section class="card">
-
-        <h2>📄 Generated Summary</h2>
-
-        <div class="result" id="summaryOutput">
-            Your summarized content will appear here...
-        </div>
-
-        <div class="stats">
-
-            <div class="stat">
-                <span>Summary Words</span>
+                <small>SUMMARY WORDS</small>
                 <strong id="summaryCount">0</strong>
             </div>
 
             <div class="stat">
-                <span>Compression</span>
+                <small>CONTENT REDUCTION</small>
                 <strong id="compression">0%</strong>
             </div>
 
         </div>
 
-        <div class="actions">
+    </section>
 
-            <button class="success" onclick="copySummary()">
-                📋 Copy Summary
+
+    <!-- OUTPUT SECTION -->
+
+    <section class="panel">
+
+        <div class="section-title">
+            <h2>03 / GENERATED SUMMARY</h2>
+            <small>Extracted key information</small>
+        </div>
+
+        <div class="output empty" id="summaryOutput">
+            Your summary will appear here once the analysis is complete...
+        </div>
+
+        <div class="output-actions">
+
+            <button class="btn blue" onclick="copySummary()">
+                ▣ Copy Summary
             </button>
 
-            <button class="primary" onclick="downloadSummary()">
-                ⬇ Download Summary
+            <button class="btn dark-btn" onclick="downloadSummary()">
+                ↓ Download TXT
             </button>
 
         </div>
 
+        <div class="message" id="outputMessage"></div>
+
     </section>
 
-</div>
+</main>
+
 
 <footer>
-    Smart Content Summarizer | Browser-Based Text Processing
+    BUILT WITH <span>CONTENT LAB</span> · SMART DOCUMENT PROCESSING
 </footer>
+
 
 <script>
 
-// STEP 1: Access application elements
+// STEP 1: Initialize application elements
+
+if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
 
 const sourceText = document.getElementById("sourceText");
-const summaryOutput = document.getElementById("summaryOutput");
-const statusMessage = document.getElementById("status");
+const fileInput = document.getElementById("fileInput");
+const dropArea = document.getElementById("dropArea");
+
+let generatedSummary = "";
 
 
-// STEP 2: Count words and characters
+// STEP 2: Utility functions
 
 function countWords(text) {
-    return text.trim() ? text.trim().split(/\s+/).length : 0;
+    return text.trim()
+        ? text.trim().split(/\s+/).length
+        : 0;
 }
 
 function updateStats() {
 
-    const text = sourceText.value;
-
     document.getElementById("originalCount").textContent =
-        countWords(text);
+        countWords(sourceText.value);
 
-    document.getElementById("characterCount").textContent =
-        text.length;
+}
+
+function showMessage(element, message) {
+    document.getElementById(element).textContent = message;
 }
 
 
-// STEP 3: Read uploaded text file
+// STEP 3: Handle document uploads
 
-function readFile(event) {
+dropArea.addEventListener("click", function() {
+    fileInput.click();
+});
 
-    const file = event.target.files[0];
+fileInput.addEventListener("change", function(event) {
+    if (event.target.files.length) {
+        processFile(event.target.files[0]);
+    }
+});
 
-    if (!file) return;
 
-    if (!file.name.toLowerCase().endsWith(".txt")) {
-        statusMessage.textContent = "Please upload a .txt file.";
-        event.target.value = "";
+// Drag and drop functionality
+
+["dragenter", "dragover"].forEach(eventName => {
+
+    dropArea.addEventListener(eventName, function(event) {
+        event.preventDefault();
+        dropArea.classList.add("drag");
+    });
+
+});
+
+["dragleave", "drop"].forEach(eventName => {
+
+    dropArea.addEventListener(eventName, function(event) {
+        event.preventDefault();
+        dropArea.classList.remove("drag");
+    });
+
+});
+
+dropArea.addEventListener("drop", function(event) {
+
+    const file = event.dataTransfer.files[0];
+
+    if (file) {
+        processFile(file);
+    }
+
+});
+
+
+// STEP 4: Read uploaded file
+
+async function processFile(file) {
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    if (!["txt", "pdf", "docx"].includes(extension)) {
+
+        showMessage("inputMessage",
+            "Unsupported format. Please upload TXT, PDF or DOCX.");
+
         return;
     }
 
-    const reader = new FileReader();
+    showMessage("inputMessage", "Reading your document...");
 
-    reader.onload = function(e) {
+    document.getElementById("fileInfo").textContent =
+        "Selected: " + file.name;
 
-        sourceText.value = e.target.result;
+    try {
+
+        let extractedText = "";
+
+        if (extension === "txt") {
+
+            extractedText = await file.text();
+
+        }
+
+        else if (extension === "pdf") {
+
+            extractedText = await extractPDF(file);
+
+        }
+
+        else if (extension === "docx") {
+
+            extractedText = await extractDOCX(file);
+
+        }
+
+        if (!extractedText.trim()) {
+            throw new Error("No readable text found in this document.");
+        }
+
+        sourceText.value = extractedText;
 
         updateStats();
 
-        document.getElementById("fileName").textContent =
-            "Loaded: " + file.name;
+        generatedSummary = "";
 
-        statusMessage.textContent =
-            "File uploaded successfully!";
+        document.getElementById("summaryOutput").textContent =
+            "Your summary will appear here once the analysis is complete...";
 
-    };
+        document.getElementById("summaryOutput").classList.add("empty");
 
-    reader.onerror = function() {
-        statusMessage.textContent = "Unable to read this file.";
-    };
+        document.getElementById("summaryCount").textContent = "0";
 
-    reader.readAsText(file);
+        document.getElementById("compression").textContent = "0%";
+
+        showMessage("inputMessage",
+            "✓ Document loaded successfully!");
+
+    }
+
+    catch(error) {
+
+        showMessage("inputMessage",
+            "Error: " + error.message);
+
+    }
+
 }
 
 
-// STEP 4: Prepare text for analysis
+// STEP 5: Extract text from PDF
 
-function cleanText(text) {
+async function extractPDF(file) {
 
-    return text
-        .replace(/\s+/g, " ")
-        .trim();
+    if (!window.pdfjsLib) {
+        throw new Error("PDF library could not load. Check your internet connection.");
+    }
+
+    const buffer = await file.arrayBuffer();
+
+    const pdf = await pdfjsLib.getDocument({
+        data: new Uint8Array(buffer)
+    }).promise;
+
+    let fullText = "";
+
+    for (let pageNumber = 1;
+         pageNumber <= pdf.numPages;
+         pageNumber++) {
+
+        const page = await pdf.getPage(pageNumber);
+
+        const content = await page.getTextContent();
+
+        const pageText = content.items
+            .map(item => item.str)
+            .join(" ");
+
+        fullText += pageText + "\n";
+
+    }
+
+    return fullText;
+
 }
 
 
-// STEP 5: Split content into sentences
+// STEP 6: Extract text from Word DOCX
+
+async function extractDOCX(file) {
+
+    if (!window.mammoth) {
+        throw new Error("Word document library could not load.");
+    }
+
+    const buffer = await file.arrayBuffer();
+
+    const result = await mammoth.extractRawText({
+        arrayBuffer: buffer
+    });
+
+    return result.value;
+
+}
+
+
+// STEP 7: Prepare text for summarization
 
 function splitSentences(text) {
 
-    return text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)
-        ?.map(sentence => sentence.trim())
-        .filter(sentence => sentence.length > 0) || [];
+    return text
+        .replace(/\s+/g, " ")
+        .match(/[^.!?]+[.!?]+|[^.!?]+$/g)
+        ?.map(s => s.trim())
+        .filter(s => s.length > 0) || [];
+
 }
 
 
-// STEP 6: Define common stop words
+// STEP 8: Remove common stop words
 
 const stopWords = new Set([
+
     "the", "is", "are", "was", "were", "a", "an",
     "and", "or", "but", "to", "of", "in", "on",
     "for", "with", "as", "at", "by", "from",
@@ -438,10 +865,11 @@ const stopWords = new Set([
     "his", "her", "we", "you", "your", "i",
     "our", "its", "who", "which", "what",
     "when", "where", "how", "all", "also"
+
 ]);
 
 
-// STEP 7: Calculate word frequency
+// STEP 9: Calculate important word frequency
 
 function calculateFrequency(sentences) {
 
@@ -466,10 +894,11 @@ function calculateFrequency(sentences) {
     });
 
     return frequency;
+
 }
 
 
-// STEP 8: Score each sentence
+// STEP 10: Calculate sentence importance
 
 function scoreSentences(sentences, frequency) {
 
@@ -484,26 +913,26 @@ function scoreSentences(sentences, frequency) {
         words.forEach(word => {
 
             if (frequency[word]) {
+
                 score += frequency[word];
                 usefulWords++;
+
             }
 
         });
 
-        // Normalize score by sentence length
         score = usefulWords > 0
             ? score / Math.sqrt(words.length)
             : 0;
 
-        // Slight preference for earlier sentences
         if (index === 0) {
             score *= 1.15;
         }
 
         return {
-            sentence: sentence,
-            index: index,
-            score: score
+            sentence,
+            index,
+            score
         };
 
     });
@@ -511,89 +940,123 @@ function scoreSentences(sentences, frequency) {
 }
 
 
-// STEP 9: Generate extractive summary
+// STEP 11: Generate the final summary
 
 function generateSummary() {
 
-    const original = cleanText(sourceText.value);
+    const text = sourceText.value.trim();
 
-    if (!original) {
+    if (!text) {
 
-        statusMessage.textContent =
-            "Please enter or upload some content.";
+        showMessage("inputMessage",
+            "Please enter content or upload a document.");
 
         return;
+
     }
 
-    const sentences = splitSentences(original);
+    const sentences = splitSentences(text);
 
     if (sentences.length === 0) {
 
-        statusMessage.textContent =
-            "Not enough text to summarize.";
+        showMessage("inputMessage",
+            "Unable to find readable sentences.");
 
         return;
+
     }
 
-    if (sentences.length === 1) {
+    const button = document.getElementById("generateBtn");
 
-        displaySummary(sentences[0], original);
-        return;
-    }
+    button.disabled = true;
 
-    statusMessage.textContent =
-        "Analyzing content and generating summary...";
+    document.getElementById("loader").style.display =
+        "inline-block";
 
-    const frequency = calculateFrequency(sentences);
+    showMessage("inputMessage",
+        "Analyzing content and ranking important sentences...");
 
-    const scored = scoreSentences(sentences, frequency);
+    // Allow the interface to update before processing
+    setTimeout(() => {
 
-    const lengthOption =
-        document.getElementById("summaryLength").value;
+        try {
 
-    let percentage;
+            if (sentences.length === 1) {
 
-    if (lengthOption === "short") {
-        percentage = 0.20;
-    }
-    else if (lengthOption === "medium") {
-        percentage = 0.35;
-    }
-    else {
-        percentage = 0.50;
-    }
+                displaySummary(sentences[0], text);
 
-    // Select the number of sentences
-    const sentenceCount = Math.max(
-        1,
-        Math.min(
-            sentences.length,
-            Math.ceil(sentences.length * percentage)
-        )
-    );
+                return;
 
-    // Rank sentences by their scores
-    const selected = [...scored]
-        .sort((a, b) => b.score - a.score)
-        .slice(0, sentenceCount);
+            }
 
-    // Restore original sentence order
-    selected.sort((a, b) => a.index - b.index);
+            const frequency = calculateFrequency(sentences);
 
-    const summary = selected
-        .map(item => item.sentence)
-        .join(" ");
+            const scored = scoreSentences(sentences, frequency);
 
-    displaySummary(summary, original);
+            const length = document.getElementById(
+                "summaryLength"
+            ).value;
+
+            const percentages = {
+                short: 0.20,
+                medium: 0.35,
+                long: 0.50
+            };
+
+            const selectedCount = Math.max(
+                1,
+                Math.min(
+                    sentences.length,
+                    Math.ceil(sentences.length * percentages[length])
+                )
+            );
+
+            const selected = [...scored]
+                .sort((a, b) => b.score - a.score)
+                .slice(0, selectedCount);
+
+            selected.sort((a, b) => a.index - b.index);
+
+            const summary = selected
+                .map(item => item.sentence)
+                .join(" ");
+
+            displaySummary(summary, text);
+
+        }
+
+        catch(error) {
+
+            showMessage("inputMessage",
+                "Unable to summarize: " + error.message);
+
+        }
+
+        finally {
+
+            button.disabled = false;
+
+            document.getElementById("loader").style.display =
+                "none";
+
+        }
+
+    }, 100);
 
 }
 
 
-// STEP 10: Display summary and statistics
+// STEP 12: Display summary and analytics
 
 function displaySummary(summary, original) {
 
-    summaryOutput.textContent = summary;
+    generatedSummary = summary;
+
+    const output = document.getElementById("summaryOutput");
+
+    output.textContent = summary;
+
+    output.classList.remove("empty");
 
     const originalWords = countWords(original);
     const summaryWords = countWords(summary);
@@ -601,70 +1064,82 @@ function displaySummary(summary, original) {
     document.getElementById("summaryCount").textContent =
         summaryWords;
 
-    const compression = originalWords > 0
-        ? ((1 - summaryWords / originalWords) * 100)
+    const reduction = originalWords > 0
+        ? (1 - summaryWords / originalWords) * 100
         : 0;
 
     document.getElementById("compression").textContent =
-        Math.max(0, compression).toFixed(1) + "%";
+        Math.max(0, reduction).toFixed(1) + "%";
 
-    statusMessage.textContent =
-        "Summary generated successfully!";
+    showMessage("inputMessage",
+        "✓ Summary generated successfully!");
+
+    showMessage("outputMessage",
+        "Your content has been summarized successfully.");
 
 }
 
 
-// STEP 11: Copy summary
+// STEP 13: Copy summary
 
 async function copySummary() {
 
-    const summary = summaryOutput.textContent;
+    if (!generatedSummary) {
 
-    if (!summary || summary ===
-        "Your summarized content will appear here...") {
-
-        statusMessage.textContent =
-            "Generate a summary first.";
+        showMessage("outputMessage",
+            "Generate a summary before copying.");
 
         return;
+
     }
 
     try {
 
-        await navigator.clipboard.writeText(summary);
+        await navigator.clipboard.writeText(generatedSummary);
 
-        statusMessage.textContent =
-            "Summary copied successfully!";
+        showMessage("outputMessage",
+            "✓ Summary copied to clipboard!");
 
     }
+
     catch(error) {
 
-        statusMessage.textContent =
-            "Clipboard access is unavailable in this browser.";
+        const temp = document.createElement("textarea");
+
+        temp.value = generatedSummary;
+
+        document.body.appendChild(temp);
+
+        temp.select();
+
+        document.execCommand("copy");
+
+        temp.remove();
+
+        showMessage("outputMessage",
+            "✓ Summary copied!");
 
     }
 
 }
 
 
-// STEP 12: Download summary
+// STEP 14: Download summary
 
 function downloadSummary() {
 
-    const summary = summaryOutput.textContent;
+    if (!generatedSummary) {
 
-    if (!summary || summary ===
-        "Your summarized content will appear here...") {
-
-        statusMessage.textContent =
-            "Generate a summary before downloading.";
+        showMessage("outputMessage",
+            "Generate a summary before downloading.");
 
         return;
+
     }
 
     const blob = new Blob(
-        [summary],
-        { type: "text/plain" }
+        [generatedSummary],
+        { type: "text/plain;charset=utf-8" }
     );
 
     const url = URL.createObjectURL(blob);
@@ -672,40 +1147,45 @@ function downloadSummary() {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = "content_summary.txt";
+
+    link.download = "Smart_Content_Summary.txt";
 
     link.click();
 
     URL.revokeObjectURL(url);
 
-    statusMessage.textContent =
-        "Summary downloaded successfully!";
+    showMessage("outputMessage",
+        "✓ Summary downloaded successfully!");
 
 }
 
 
-// STEP 13: Reset application
+// STEP 15: Reset workspace
 
 function clearAll() {
 
     sourceText.value = "";
 
-    summaryOutput.textContent =
-        "Your summarized content will appear here...";
+    generatedSummary = "";
 
-    document.getElementById("fileInput").value = "";
+    fileInput.value = "";
 
-    document.getElementById("fileName").textContent = "";
+    document.getElementById("fileInfo").textContent = "";
+
+    document.getElementById("summaryOutput").textContent =
+        "Your summary will appear here once the analysis is complete...";
+
+    document.getElementById("summaryOutput").classList.add("empty");
 
     document.getElementById("originalCount").textContent = "0";
-
-    document.getElementById("characterCount").textContent = "0";
 
     document.getElementById("summaryCount").textContent = "0";
 
     document.getElementById("compression").textContent = "0%";
 
-    statusMessage.textContent = "Workspace cleared.";
+    showMessage("inputMessage", "Workspace reset successfully.");
+
+    showMessage("outputMessage", "");
 
 }
 
