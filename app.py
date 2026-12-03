@@ -1,15 +1,17 @@
 
+import spaces  # Must be imported first
 import gradio as gr
 from transformers import pipeline
 
-# Load DistilBERT sentiment analysis model
+# Load DistilBERT on CPU
 classifier = pipeline(
     "sentiment-analysis",
     model="distilbert/distilbert-base-uncased-finetuned-sst-2-english",
     device=-1
 )
 
-# Sentiment analysis function
+# This is the actual Gradio event handler
+@spaces.GPU(duration=60)
 def analyze_sentiment(text):
 
     if not text or not text.strip():
@@ -28,17 +30,16 @@ def analyze_sentiment(text):
     return result, confidence
 
 
-# Gradio interface
 with gr.Blocks(theme=gr.themes.Soft()) as demo:
 
     gr.Markdown("""
     # 💬 AI Sentiment Analysis
-    ### Understand the emotions behind your text using DistilBERT.
+    ### Analyze emotions in text using DistilBERT.
     """)
 
     text_input = gr.Textbox(
-        label="Enter Your Text",
-        placeholder="Write your review or sentence here...",
+        label="Enter your text",
+        placeholder="Write your review here...",
         lines=5
     )
 
@@ -47,13 +48,8 @@ with gr.Blocks(theme=gr.themes.Soft()) as demo:
         variant="primary"
     )
 
-    sentiment_output = gr.Textbox(
-        label="Predicted Sentiment"
-    )
-
-    confidence_output = gr.Number(
-        label="Confidence Score (%)"
-    )
+    sentiment_output = gr.Textbox(label="Sentiment")
+    confidence_output = gr.Number(label="Confidence (%)")
 
     analyze_button.click(
         fn=analyze_sentiment,
@@ -63,7 +59,7 @@ with gr.Blocks(theme=gr.themes.Soft()) as demo:
 
     gr.Examples(
         examples=[
-            ["I love this product!"],
+            ["I absolutely love this product!"],
             ["This is a terrible experience."],
             ["The service was excellent!"],
             ["I am very disappointed."]
@@ -71,7 +67,5 @@ with gr.Blocks(theme=gr.themes.Soft()) as demo:
         inputs=text_input
     )
 
-
-# Launch application
 if __name__ == "__main__":
     demo.launch()
