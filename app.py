@@ -1,68 +1,77 @@
 
 import gradio as gr
-import spaces
-import torch
 from transformers import pipeline
 
-# Load model
+# Load DistilBERT sentiment analysis model
 classifier = pipeline(
     "sentiment-analysis",
     model="distilbert/distilbert-base-uncased-finetuned-sst-2-english",
     device=-1
 )
 
-# GPU-enabled sentiment analysis
-@spaces.GPU
+# Sentiment analysis function
 def analyze_sentiment(text):
 
     if not text or not text.strip():
         return "Please enter some text!", 0
 
-    result = classifier(text[:512])[0]
+    prediction = classifier(text[:512])[0]
 
-    label = result["label"]
-    confidence = round(result["score"] * 100, 2)
+    sentiment = prediction["label"]
+    confidence = round(prediction["score"] * 100, 2)
 
-    if label == "POSITIVE":
-        output = "😊 Positive Sentiment"
+    if sentiment == "POSITIVE":
+        result = "😊 Positive Sentiment"
     else:
-        output = "😞 Negative Sentiment"
+        result = "😞 Negative Sentiment"
 
-    return output, confidence
+    return result, confidence
 
 
-with gr.Blocks() as demo:
+# Gradio interface
+with gr.Blocks(theme=gr.themes.Soft()) as demo:
 
     gr.Markdown("""
     # 💬 AI Sentiment Analysis
     ### Understand the emotions behind your text using DistilBERT.
     """)
 
-    input_text = gr.Textbox(
-        label="Enter your text",
-        placeholder="Type your review or sentence here...",
+    text_input = gr.Textbox(
+        label="Enter Your Text",
+        placeholder="Write your review or sentence here...",
         lines=5
     )
 
-    button = gr.Button("Analyze Sentiment", variant="primary")
+    analyze_button = gr.Button(
+        "Analyze Sentiment",
+        variant="primary"
+    )
 
-    result = gr.Textbox(label="Sentiment Result")
-    confidence = gr.Number(label="Confidence (%)")
+    sentiment_output = gr.Textbox(
+        label="Predicted Sentiment"
+    )
 
-    button.click(
+    confidence_output = gr.Number(
+        label="Confidence Score (%)"
+    )
+
+    analyze_button.click(
         fn=analyze_sentiment,
-        inputs=input_text,
-        outputs=[result, confidence]
+        inputs=text_input,
+        outputs=[sentiment_output, confidence_output]
     )
 
     gr.Examples(
         examples=[
-            ["I really love this application!"],
-            ["This is the worst product ever."],
-            ["The experience was amazing!"],
+            ["I love this product!"],
+            ["This is a terrible experience."],
+            ["The service was excellent!"],
             ["I am very disappointed."]
         ],
-        inputs=input_text
+        inputs=text_input
     )
 
-demo.launch(theme=gr.themes.Soft())
+
+# Launch application
+if __name__ == "__main__":
+    demo.launch()
