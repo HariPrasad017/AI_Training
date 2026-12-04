@@ -30,7 +30,7 @@ Python · Google Colab · Sentence Transformers · Gradio · Plotly · scikit-le
 Add screenshots here after running the app, for example `![Search](screenshots/search.png)`.
 
 ## Links
-- [Launch Interactive Application](https://bfd9a00e4dfadc63e5.gradio.live/)
+- [Launch Interactive Application](https://47cc159b20295569ce.gradio.live/)
 - [Open Google Colab Notebook](https://bfd9a00e4dfadc63e5.gradio.live/)
 
 ## How to Use
