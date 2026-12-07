@@ -133,13 +133,10 @@ Act as a Senior AI/ML Engineer and Data Analyst. Build a complete, beginner-frie
 
 The Power BI report connects directly to the live Google Sheets tables (`Eligibility_Predictions`, `Model_Performance`, `Feature_Importance`) across **3 interactive pages**:
 
-1. **Page 1 — Scholarship Overview:**
+1. **Scholarship Overview:**
    * **KPI Cards:** Total Applicants, Eligible Students, Not Eligible Students.
    * **Visuals:** Scholarship Eligibility Split Donut Chart, Eligibility by CGPA (Binned) Column Chart, ML Model Performance Comparison Bar Chart, and interactive Gender Slicer.
-2. **Page 2 — Priority & Risk Analysis:**
-   * **Visuals:** Priority Category Donut Chart, CGPA vs. Eligibility Probability Scatter Chart, Average Technical/Aptitude/Communication Scores by Priority Bar Chart, and Student Priority Watchlist Table.
-3. **Page 3 — Recommendations & Drivers:**
-   * **Visuals:** Scholarship Recommendation Breakdown Bar Chart, Top ML Feature Importance Drivers Bar Chart, and Student-Wise Action Plan Table.
+
 
 ---
 
