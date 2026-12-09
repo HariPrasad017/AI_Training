@@ -1,0 +1,30 @@
+Act as a Senior AI/ML Engineer and Data Analyst. Build a complete, beginner-friendly, executable Google Colab notebook titled "Student Scholarship Eligibility Prediction & Recommendation System" connected live to Google Sheets and Microsoft Power BI.
+
+1. CONTEXT & BUSINESS OBJECTIVE
+- Educational institutions need to evaluate scholarship applicants across academic, technical, and extracurricular criteria to identify eligible students and flag borderline applicants who require targeted support.
+- End-to-End Architecture: Synthetic Student Dataset -> Google Colab (Data Cleaning, EDA, ML Modeling) -> Google Sheets Live Sync (gspread) -> 3-Page Interactive Microsoft Power BI Dashboard.
+
+2. STRICT TECHNICAL CONSTRAINTS
+- Use ONLY: Python, Pandas, NumPy, Matplotlib, Seaborn, Scikit-learn (Logistic Regression & Random Forest Classifier only), Joblib, `google.colab.auth`, `google.auth`, and `gspread`.
+- Do NOT use deep learning, neural networks, Flask/web apps, paid APIs, external databases, or complex sklearn pipelines.
+- Write clean, modular, beginner-friendly Python code with clear comments and zero data leakage (split data 80:20 BEFORE fitting `StandardScaler`).
+- Do NOT save or download local CSV files; push all outputs directly to Google Sheets so Power BI Desktop updates live upon clicking "Refresh".
+
+3. TASK & NOTEBOOK STRUCTURE (9 SECTIONS)
+- Section 1: Project Introduction (Markdown) — Business problem, objective, and live architecture.
+- Section 2: Import Libraries & Google Sheets Authentication — Import required libraries and authenticate `gspread` using `google.colab.auth`.
+- Section 3: Synthetic Dataset Generation & Inspection — Generate 500+ realistic student records (`np.random.seed(42)`) with columns: `Student_ID`, `Gender`, `CGPA`, `Aptitude_Score`, `Technical_Score`, `Communication_Score`, `Internships`, `Projects`, `Backlogs`, `Training_Hours`, and `Scholarship_Status` (`Eligible` / `Not Eligible`). Display `.head()`, `.shape`, `.info()`, and `.isnull().sum()`.
+- Section 4: Data Preprocessing — Remove duplicates, impute missing values, encode categorical variables (`Gender_Encoded`, `Scholarship_Status_Encoded`), exclude `Student_ID` from features, perform an 80:20 stratified train-test split (`random_state=42`), and apply `StandardScaler` fit strictly on `X_train`.
+- Section 5: Exploratory Data Analysis (EDA) — Plot `Scholarship_Status` distribution, CGPA/Technical/Communication scores vs. `Scholarship_Status`, Internships & Training Hours comparisons, and a Feature Correlation Heatmap.
+- Section 6: Machine Learning Model Training & Selection — Train and compare Logistic Regression and Random Forest Classifier using Accuracy, Precision, Recall, and F1-Score. Programmatically select the better model prioritizing F1-Score and Recall, and save it using `joblib.dump()`.
+- Section 7: Eligibility Prediction, Priority Scoring & Recommendations — Predict `Predicted_Scholarship_Status`, `Eligibility_Probability` (%), and `Not_Eligible_Probability` (%). Assign `Priority_Category` (`High Priority`, `Medium Priority`, `Low Priority`) and generate rule-based `Scholarship_Recommendation` actions based on student weaknesses.
+- Section 8: Model Evaluation & Feature Importance — Display the Model Comparison Table, Classification Report, Confusion Matrix heatmap, and Feature Importance bar chart.
+- Section 9: Live Export to Google Sheets — Create/open a Google Sheet and write three clean worksheets (`Eligibility_Predictions`, `Model_Performance`, and `Feature_Importance`) using `gspread`, printing the shareable Google Sheet URL.
+
+4. OUTPUT FORMAT
+- Deliverable 1: Complete, executable 9-section Google Colab notebook (`.ipynb`).
+- Deliverable 2: Live Google Sheet with three synced tabs (`Eligibility_Predictions`, `Model_Performance`, `Feature_Importance`).
+- Deliverable 3: A 3-page interactive Power BI Desktop dashboard (`Scholarship_Dashboard.pbix`) covering:
+  - Page 1 (Scholarship Overview): Applicant KPI cards, Eligibility Split Donut Chart, CGPA Distribution Column Chart, Model Comparison Bar Chart, and Gender Slicer.
+  - Page 2 (Priority & Risk Analysis): Priority Category Donut Chart, CGPA vs. Eligibility Probability Scatter Chart, Average Skill Scores by Priority Bar Chart, and Student Watchlist Table.
+  - Page 3 (Recommendations & Drivers): Scholarship Recommendation Distribution, Top Feature Importance Bar Chart, and Student-Wise Action Plan Table.
