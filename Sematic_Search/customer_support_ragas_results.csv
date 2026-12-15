@@ -1,0 +1,8 @@
+user_input,retrieved_contexts,response,reference,faithfulness,answer_relevancy,context_precision,context_recall,answer_correctness
+What is the refund policy for damaged products?,"['Customers can request a refund within 7 days of receiving a damaged product.', 'Customers must upload product photos when requesting a refund for damaged items.', 'Refunds are processed within 5 to 7 business days after approval.']","The refund policy for damaged products is as follows:
+
+- Customers can request a refund within 7 days of receiving a damaged product.
+- Customers must upload product photos when requesting a refund for damaged items.
+- Refunds are processed within 5 to 7 business days after approval.",Customers can request a refund within 7 days of receiving a damaged product. They must upload product photos.,,0.9772746231694036,0.99999999995,1.0,0.6440891936062428
+How long does a refund take after approval?,"['Refunds are processed within 5 to 7 business days after approval.', 'Customers can request a refund within 7 days of receiving a damaged product.', 'Standard delivery takes 3 to 5 business days.']",A refund takes within 5 to 7 business days after approval.,Refunds are processed within 5 to 7 business days after approval.,1.0,0.9516436148546178,0.9999999999,1.0,0.5401908175078312
+When can customers cancel their orders?,"['Orders can be cancelled before they are shipped.', 'Customers can request a refund within 7 days of receiving a damaged product.', 'Refunds are processed within 5 to 7 business days after approval.']",Customers can cancel their orders before they are shipped.,Customers can cancel their orders before they are shipped.,1.0,0.8913229476152189,0.9999999999,1.0,1.0
